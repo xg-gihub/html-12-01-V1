@@ -1,0 +1,2682 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>雕马闪租 · 小程序主动续租原型 PRD</title>
+  <style>
+    :root {
+      --bg-workbench: #f1f5f9;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f8fafc;
+      --border-color: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --brand-green: #5cb85c;
+      --brand-green-light: #74c06c;
+      --brand-green-soft: #ecfdf5;
+      --brand-green-border: #6ee7b7;
+      --price-red: #e54d42;
+      --link-blue: #2563eb;
+      --warn-amber: #d97706;
+      --warn-bg: #fffbeb;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 10px 30px -8px rgba(15, 23, 42, 0.14);
+      --shadow-phone: 0 20px 50px -12px rgba(15, 23, 42, 0.22), 0 0 0 1px rgba(15, 23, 42, 0.08);
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --prd-width: 440px;
+      --left-width: 210px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Inter", sans-serif;
+      background: var(--bg-workbench);
+      color: var(--text-primary);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ================= 1. 顶部外层评审栏 ================= */
+    .review-header {
+      height: 56px;
+      background: #ffffff;
+      border-bottom: 1px solid var(--border-color);
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #22c55e, #15803d);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 15px;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(22, 163, 74, 0.25);
+    }
+
+    .header-title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    .header-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-badge {
+      font-size: 11px;
+      font-weight: 600;
+      color: #047857;
+      background: #d1fae5;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .scenario-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .scenario-switcher {
+      display: inline-flex;
+      background: #f1f5f9;
+      padding: 3px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      gap: 2px;
+    }
+
+    .scenario-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .scenario-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .scenario-btn.active {
+      background: #ffffff;
+      color: #15803d;
+      font-weight: 600;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1);
+    }
+
+    /* ================= 主体三栏工作台 ================= */
+    .workbench {
+      display: flex;
+      height: calc(100vh - 56px);
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* ================= 2. 左侧导航栏 ================= */
+    .left-rail {
+      width: var(--left-width);
+      flex-shrink: 0;
+      background: #ffffff;
+      border-right: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      padding: 16px 12px;
+      overflow-y: auto;
+    }
+
+    .rail-group-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      padding: 0 10px 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .rail-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .rail-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s ease;
+      width: 100%;
+    }
+
+    .rail-item:hover {
+      background: #f8fafc;
+      color: var(--text-primary);
+    }
+
+    .rail-item.active {
+      background: #ecfdf5;
+      border-color: #a7f3d0;
+      color: #065f46;
+      font-weight: 600;
+    }
+
+    .rail-item-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .rail-count {
+      font-size: 11px;
+      background: #e2e8f0;
+      color: #475569;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .rail-item.active .rail-count {
+      background: #bbf7d0;
+      color: #065f46;
+    }
+
+    .rail-footer-tip {
+      margin-top: auto;
+      padding: 12px;
+      background: #f8fafc;
+      border: 1px dashed var(--border-strong);
+      border-radius: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+
+    .rail-footer-tip strong {
+      color: var(--text-secondary);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    /* ================= 3. 中间原型展示区 ================= */
+    .center-stage {
+      flex: 1;
+      min-width: 410px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: radial-gradient(circle at 20% 20%, #f8fafc 0%, #eef2f6 100%);
+    }
+
+    .stage-topbar {
+      height: 42px;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(203, 213, 225, 0.6);
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(6px);
+      flex-shrink: 0;
+    }
+
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .breadcrumb .current {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .stage-status-pill {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+      font-weight: 500;
+    }
+
+    .stage-canvas {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px 16px 36px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    /* ================= 手机端小程序外壳 ================= */
+    .phone-shell {
+      width: 375px;
+      min-height: 740px;
+      height: 760px;
+      background: #f5f6f8;
+      border-radius: 36px;
+      box-shadow: var(--shadow-phone);
+      border: 8px solid #1e293b;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    /* 手机状态栏 */
+    .phone-status-bar {
+      height: 36px;
+      background: #ffffff;
+      padding: 0 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+      color: #111827;
+      flex-shrink: 0;
+      user-select: none;
+    }
+
+    .status-icons {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+    }
+
+    /* 小程序导航栏 */
+    .mp-navbar {
+      height: 44px;
+      background: #ffffff;
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #f1f5f9;
+      flex-shrink: 0;
+    }
+
+    .mp-nav-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mp-back-btn {
+      width: 28px;
+      height: 28px;
+      border: none;
+      background: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border-radius: 50%;
+      color: #111827;
+    }
+
+    .mp-back-btn:hover {
+      background: #f3f4f6;
+    }
+
+    .mp-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: #111827;
+    }
+
+    .mp-nav-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mp-star-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1px solid #e5e7eb;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: #374151;
+    }
+
+    .mp-capsule {
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: 1px solid #e5e7eb;
+      background: rgba(255, 255, 255, 0.9);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: #111827;
+      user-select: none;
+    }
+
+    .mp-capsule-divider {
+      width: 1px;
+      height: 14px;
+      background: #e5e7eb;
+    }
+
+    /* 页面内容容器 */
+    .mp-page {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      position: relative;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    .mp-page::-webkit-scrollbar {
+      width: 0;
+      height: 0;
+      display: none;
+    }
+
+    .mp-page.active {
+      display: flex;
+    }
+
+    .mp-card {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 14px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+    }
+
+    /* 商品信息卡 */
+    .product-card {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .product-thumb {
+      width: 78px;
+      height: 78px;
+      border-radius: 8px;
+      background: linear-gradient(145deg, #27272a, #52525b);
+      flex-shrink: 0;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #e5e7eb;
+    }
+
+    .product-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .product-name {
+      font-size: 15px;
+      font-weight: 600;
+      color: #111827;
+      margin-bottom: 4px;
+      line-height: 1.35;
+    }
+
+    .product-spec {
+      font-size: 12px;
+      color: #8c8c8c;
+      margin-bottom: 8px;
+      line-height: 1.4;
+    }
+
+    .product-price {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--price-red);
+    }
+
+    /* 续租配置卡片 */
+    .form-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0;
+      gap: 12px;
+    }
+
+    .form-row + .form-row,
+    .form-block + .form-row,
+    .form-row + .form-block {
+      border-top: 1px solid #f3f4f6;
+    }
+
+    .form-label {
+      font-size: 14px;
+      color: #1f2937;
+      font-weight: 500;
+      flex-shrink: 0;
+    }
+
+    .form-value {
+      font-size: 14px;
+      color: #111827;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .form-value.period-single-line {
+      font-size: 12.5px;
+      white-space: nowrap;
+      letter-spacing: -0.2px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .form-value.muted {
+      color: #9ca3af;
+    }
+
+    .form-block {
+      padding: 12px 0;
+    }
+
+    .form-block-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .config-hint-tag {
+      font-size: 11px;
+      color: #64748b;
+      background: #f1f5f9;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    /* 租期档位网格 */
+    .tier-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .tier-btn {
+      position: relative;
+      height: 38px;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      color: #334155;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      overflow: hidden;
+    }
+
+    .tier-btn:hover {
+      border-color: #94a3b8;
+    }
+
+    .tier-btn.selected {
+      border-color: var(--brand-green);
+      background: #f0fdf4;
+      color: #15803d;
+      font-weight: 600;
+    }
+
+    .tier-btn.selected::after {
+      content: "✓";
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      width: 16px;
+      height: 14px;
+      background: var(--brand-green);
+      color: #ffffff;
+      font-size: 10px;
+      line-height: 14px;
+      text-align: center;
+      border-top-left-radius: 6px;
+    }
+
+    /* 自定义天数输入框 */
+    .custom-input-wrap {
+      margin-top: 10px;
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .custom-input-wrap.visible {
+      display: flex;
+    }
+
+    .custom-input-box {
+      display: flex;
+      align-items: center;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #ffffff;
+      padding: 0 12px;
+      height: 40px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .custom-input-box:focus-within {
+      border-color: var(--brand-green);
+      box-shadow: 0 0 0 3px rgba(92, 184, 92, 0.14);
+    }
+
+    .custom-input-box.error {
+      border-color: var(--price-red);
+      box-shadow: 0 0 0 3px rgba(229, 77, 66, 0.12);
+    }
+
+    .custom-input-box input {
+      flex: 1;
+      border: none;
+      outline: none;
+      font-size: 14px;
+      color: #111827;
+      background: transparent;
+      width: 100%;
+    }
+
+    .custom-input-unit {
+      font-size: 13px;
+      color: #64748b;
+      margin-left: 8px;
+      flex-shrink: 0;
+    }
+
+    .input-error-msg {
+      font-size: 12px;
+      color: var(--price-red);
+      min-height: 16px;
+      display: none;
+    }
+
+    .input-error-msg.visible {
+      display: block;
+    }
+
+    .fallback-notice {
+      font-size: 12px;
+      color: #b45309;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      padding: 6px 10px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+      display: none;
+    }
+
+    .fallback-notice.visible {
+      display: block;
+    }
+
+    /* 规则说明区 */
+    .rules-box {
+      padding: 2px 4px;
+      font-size: 12.5px;
+      color: #6b7280;
+      line-height: 1.65;
+    }
+
+    .rules-box p + p {
+      margin-top: 4px;
+    }
+
+    /* 续租记录入口 */
+    .record-link-wrap {
+      text-align: center;
+      padding: 12px 0 24px;
+    }
+
+    .record-link-btn {
+      border: none;
+      background: transparent;
+      color: #3b82f6;
+      font-size: 14px;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      cursor: pointer;
+      padding: 4px 10px;
+    }
+
+    .record-link-btn:hover {
+      color: #1d4ed8;
+    }
+
+    /* 悬浮客服按钮 */
+    .floating-cs-btn {
+      position: absolute;
+      right: 14px;
+      bottom: 82px;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: #3b82f6;
+      z-index: 15;
+      transition: transform 0.15s ease;
+    }
+
+    .floating-cs-btn:hover {
+      transform: scale(1.06);
+    }
+
+    /* 底部固定操作栏 */
+    .mp-bottom-bar {
+      height: 64px;
+      background: #ffffff;
+      border-top: 1px solid #edf2f7;
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+      z-index: 10;
+    }
+
+    .bottom-summary {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .bottom-days {
+      font-size: 11px;
+      color: #64748b;
+      line-height: 1.2;
+      margin-bottom: 2px;
+    }
+
+    .bottom-price-row {
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+      font-size: 13px;
+      color: #1f2937;
+    }
+
+    .bottom-price-val {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--price-red);
+    }
+
+    .primary-cta-btn {
+      height: 42px;
+      min-width: 144px;
+      padding: 0 24px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(135deg, #74c06c, #5cb85c);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      box-shadow: 0 3px 10px rgba(92, 184, 92, 0.28);
+    }
+
+    .primary-cta-btn:hover:not(:disabled) {
+      filter: brightness(0.96);
+    }
+
+    .primary-cta-btn:disabled {
+      background: #cbd5e1;
+      color: #ffffff;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    /* ================= 续租记录页样式（极简静态展示） ================= */
+    .record-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-bottom: 20px;
+    }
+
+    .record-card {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 14px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+      border: 1px solid transparent;
+    }
+
+    .record-card.highlight-new {
+      border-color: #86efac;
+      background: #f0fdf4;
+    }
+
+    .record-body-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      padding: 5px 0;
+      color: #334155;
+    }
+
+    .record-body-row + .record-body-row {
+      border-top: 1px solid #f8fafc;
+    }
+
+    .record-body-row .val {
+      font-weight: 500;
+      color: #0f172a;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .record-body-row .val.price {
+      color: var(--price-red);
+      font-weight: 700;
+    }
+
+    /* ================= 手机壳内模拟支付页（支付宝原生收银台） ================= */
+    .phone-pay-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.52);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 30;
+      backdrop-filter: blur(2px);
+    }
+
+    .phone-pay-backdrop.open {
+      display: flex;
+    }
+
+    .pay-sheet {
+      width: 100%;
+      background: linear-gradient(180deg, #eef6ff 0%, #f5f8fd 48%, #ffffff 100%);
+      border-radius: 16px 16px 0 0;
+      padding: 16px 18px 28px;
+      box-shadow: 0 -12px 32px rgba(0, 0, 0, 0.22);
+      animation: paySheetUp 0.2s ease-out;
+    }
+
+    @keyframes paySheetUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+
+    .pay-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 28px;
+    }
+
+    .pay-close-btn {
+      width: 28px;
+      height: 28px;
+      border: none;
+      background: transparent;
+      color: #6b7280;
+      font-size: 22px;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 0;
+    }
+
+    .pay-close-btn:hover {
+      color: #111827;
+    }
+
+    .pay-change-btn {
+      border: none;
+      background: transparent;
+      color: #526c8c;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      padding: 4px 0;
+    }
+
+    .pay-change-btn:hover {
+      color: #1677ff;
+    }
+
+    .pay-hero {
+      text-align: center;
+      margin: 16px 0 24px;
+    }
+
+    .pay-merchant {
+      font-size: 15px;
+      font-weight: 500;
+      color: #1f2937;
+      margin-bottom: 8px;
+    }
+
+    .pay-amount-wrap {
+      display: inline-flex;
+      align-items: baseline;
+      justify-content: center;
+      color: #111827;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+    }
+
+    .pay-amount-symbol {
+      font-size: 22px;
+      font-weight: 700;
+      margin-right: 2px;
+    }
+
+    .pay-amount-num {
+      font-size: 36px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    .pay-method-card {
+      width: 100%;
+      background: #ffffff;
+      border: none;
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.15s ease;
+    }
+
+    .pay-method-card:hover {
+      background: #fafcff;
+    }
+
+    .pay-method-icon {
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pay-method-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .pay-method-name {
+      font-size: 15px;
+      font-weight: 500;
+      color: #111827;
+      line-height: 1.3;
+      margin-bottom: 2px;
+    }
+
+    .pay-method-desc {
+      font-size: 12px;
+      color: #9ca3af;
+      line-height: 1.35;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .pay-method-chevron {
+      color: #6b7280;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+    }
+
+    .pay-fast-btn {
+      width: 226px;
+      height: 46px;
+      border-radius: 999px;
+      border: none;
+      margin: 26px auto 4px;
+      background: linear-gradient(90deg, #4294ff 0%, #2473ff 100%);
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 6px 16px rgba(36, 115, 255, 0.28);
+      transition: filter 0.15s ease, transform 0.12s ease;
+    }
+
+    .pay-fast-btn:hover {
+      filter: brightness(0.96);
+    }
+
+    .pay-fast-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* 选择付款方式子视图 */
+    .pay-subview {
+      display: none;
+    }
+
+    .pay-subview.active {
+      display: block;
+    }
+
+    .pay-mainview.hidden {
+      display: none;
+    }
+
+    .pay-subview-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .pay-subview-back {
+      width: 28px;
+      height: 28px;
+      border: none;
+      background: transparent;
+      color: #374151;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 0;
+    }
+
+    .pay-subview-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: #111827;
+    }
+
+    .pay-subview-spacer {
+      width: 28px;
+    }
+
+    .pay-method-list {
+      background: #ffffff;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+
+    .pay-method-option {
+      width: 100%;
+      border: none;
+      background: #ffffff;
+      padding: 13px 15px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.15s ease;
+    }
+
+    .pay-method-option + .pay-method-option {
+      border-top: 1px solid #f1f5f9;
+    }
+
+    .pay-method-option:hover {
+      background: #f8fafc;
+    }
+
+    .pay-option-check {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 1.5px solid #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: #ffffff;
+      font-size: 11px;
+    }
+
+    .pay-method-option.selected .pay-option-check {
+      background: #2473ff;
+      border-color: #2473ff;
+    }
+
+    /* 手机壳内 Toast */
+    .phone-toast {
+      position: absolute;
+      left: 50%;
+      top: 96px;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.88);
+      color: #ffffff;
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      z-index: 35;
+      max-width: 310px;
+      text-align: center;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+    }
+
+    .phone-toast.visible {
+      display: flex;
+    }
+
+    .toast-action-btn {
+      border: none;
+      background: #22c55e;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* ================= 4. 可拖拽分割线 ================= */
+    .split-divider {
+      width: 10px;
+      flex-shrink: 0;
+      background: transparent;
+      cursor: col-resize;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      z-index: 20;
+      user-select: none;
+      outline: none;
+    }
+
+    .split-divider::before {
+      content: "";
+      width: 2px;
+      height: 100%;
+      background: var(--border-color);
+      transition: background 0.15s ease, width 0.15s ease;
+    }
+
+    .split-divider::after {
+      content: "⋮";
+      position: absolute;
+      width: 16px;
+      height: 36px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1px solid var(--border-strong);
+      color: #64748b;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.15s ease;
+    }
+
+    .split-divider:hover::before,
+    .split-divider:focus::before,
+    .split-divider.dragging::before {
+      background: #22c55e;
+      width: 3px;
+    }
+
+    .split-divider:hover::after,
+    .split-divider:focus::after,
+    .split-divider.dragging::after {
+      border-color: #22c55e;
+      color: #15803d;
+      background: #f0fdf4;
+    }
+
+    .split-divider.hidden {
+      display: none;
+    }
+
+    /* ================= 5. 右侧上下文 PRD 面板 ================= */
+    .prd-panel {
+      width: var(--prd-width);
+      min-width: 320px;
+      max-width: 680px;
+      flex-shrink: 0;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border-left: 1px solid var(--border-color);
+    }
+
+    .prd-panel.collapsed {
+      width: 44px !important;
+      min-width: 44px !important;
+      cursor: pointer;
+      background: #f8fafc;
+    }
+
+    .prd-panel.collapsed .prd-header-expanded,
+    .prd-panel.collapsed .prd-content {
+      display: none;
+    }
+
+    .prd-collapsed-strip {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px 0;
+      gap: 12px;
+      height: 100%;
+      color: var(--text-secondary);
+    }
+
+    .prd-panel.collapsed .prd-collapsed-strip {
+      display: flex;
+    }
+
+    .vertical-label {
+      writing-mode: vertical-rl;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 2px;
+      color: var(--text-secondary);
+    }
+
+    .prd-header-expanded {
+      height: 48px;
+      padding: 0 16px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #f8fafc;
+      flex-shrink: 0;
+    }
+
+    .prd-header-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .prd-panel-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .prd-view-badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .prd-view-badge.page {
+      background: #dbeafe;
+      color: #1d4ed8;
+    }
+
+    .prd-view-badge.modal {
+      background: #fef3c7;
+      color: #b45309;
+    }
+
+    .prd-toggle-btn {
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .prd-toggle-btn:hover {
+      background: #f1f5f9;
+      color: var(--text-primary);
+    }
+
+    .prd-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 18px 32px;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .prd-section {
+      margin-bottom: 22px;
+    }
+
+    .prd-section-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 10px;
+      padding-left: 8px;
+      border-left: 3px solid var(--brand-green);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .prd-goal-box {
+      background: #f8fafc;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 10px 12px;
+      color: #334155;
+      line-height: 1.6;
+    }
+
+    .prd-table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+    }
+
+    .prd-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    .prd-table th {
+      background: #f8fafc;
+      color: #334155;
+      font-weight: 600;
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border-color);
+      white-space: nowrap;
+    }
+
+    .prd-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid #f1f5f9;
+      vertical-align: top;
+      line-height: 1.5;
+    }
+
+    .prd-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .prd-subcard {
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+
+    .prd-subcard h4 {
+      font-size: 13px;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 6px;
+    }
+
+    .prd-list {
+      padding-left: 16px;
+      line-height: 1.65;
+    }
+
+    .prd-list li {
+      margin-bottom: 4px;
+    }
+
+    .formula-box {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      color: #166534;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      margin-bottom: 10px;
+      line-height: 1.6;
+    }
+
+    .tbd-box {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 8px;
+      padding: 10px 12px;
+      color: #92400e;
+    }
+
+    .tbd-box strong {
+      display: block;
+      margin-bottom: 4px;
+      color: #b45309;
+    }
+
+    /* ================= 响应式适配（中等与窄屏） ================= */
+    @media (max-width: 1080px) {
+      .review-header {
+        height: auto;
+        padding: 10px 14px;
+        flex-wrap: wrap;
+      }
+
+      .workbench {
+        flex-direction: column;
+        height: auto;
+        min-height: calc(100vh - 56px);
+        overflow: visible;
+      }
+
+      .left-rail {
+        width: 100%;
+        border-right: none;
+        border-bottom: 1px solid var(--border-color);
+        padding: 10px 14px;
+      }
+
+      .rail-nav {
+        flex-direction: row;
+        flex-wrap: wrap;
+      }
+
+      .rail-item {
+        width: auto;
+      }
+
+      .rail-footer-tip {
+        display: none;
+      }
+
+      .center-stage {
+        min-width: 0;
+        overflow: visible;
+      }
+
+      .stage-canvas {
+        padding: 16px 10px 24px;
+      }
+
+      .phone-shell {
+        width: 100%;
+        max-width: 375px;
+      }
+
+      .split-divider {
+        display: none !important;
+      }
+
+      .prd-panel {
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: none !important;
+        border-left: none;
+        border-top: 1px solid var(--border-color);
+      }
+
+      .prd-panel.collapsed {
+        width: 100% !important;
+        height: auto;
+      }
+
+      .prd-panel.collapsed .prd-collapsed-strip {
+        flex-direction: row;
+        justify-content: space-between;
+        padding: 12px 16px;
+        height: auto;
+      }
+
+      .prd-panel.collapsed .vertical-label {
+        writing-mode: horizontal-tb;
+        letter-spacing: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. 顶部外层评审栏 -->
+  <header class="review-header">
+    <div class="header-left">
+      <div class="brand-mark" aria-hidden="true">雕</div>
+      <div class="header-title-group">
+        <h1 class="header-title">雕马闪租 · 小程序主动续租原型与 PRD</h1>
+        <span class="header-badge">交互评审版</span>
+      </div>
+    </div>
+    <div class="header-right">
+      <span class="scenario-label">场景模拟：</span>
+      <div class="scenario-switcher" role="group" aria-label="后台租期档位配置场景切换">
+        <button type="button" class="scenario-btn active" id="btnScenarioWithTiers" data-scenario="withTiers">
+          有租期档位（默认：3/7/15/30天）
+        </button>
+        <button type="button" class="scenario-btn" id="btnScenarioNoTiers" data-scenario="noTiers">
+          无配置档位（兜底仅自定义）
+        </button>
+      </div>
+      <button type="button" class="prd-toggle-btn" id="headerPrdToggleBtn">收起 PRD</button>
+    </div>
+  </header>
+
+  <!-- 主体三栏工作台 -->
+  <main class="workbench" id="workbench">
+
+    <!-- 2. 左侧系统与页面导航栏 -->
+    <aside class="left-rail" aria-label="页面导航">
+      <div class="rail-group-title">
+        <span>📱</span>
+        <span>小程序端</span>
+      </div>
+      <nav class="rail-nav">
+        <button type="button" class="rail-item active" data-page="renewal" id="navRenewal">
+          <span class="rail-item-left">
+            <span>🔄</span>
+            <span>主动续租页</span>
+          </span>
+        </button>
+        <button type="button" class="rail-item" data-page="records" id="navRecords">
+          <span class="rail-item-left">
+            <span>📋</span>
+            <span>续租记录页</span>
+          </span>
+          <span class="rail-count" id="navRecordCount">2</span>
+        </button>
+      </nav>
+
+      <div class="rail-footer-tip">
+        <strong>评审操作提示</strong>
+        • 顶部可切换“有/无配置档位”测试兜底态。<br />
+        • 点击“确认续租”直接调起支付页，右侧自动切换为支付页专属 PRD。<br />
+        • 拖动中间分割线可调宽，双击复位。
+      </div>
+    </aside>
+
+    <!-- 3. 中间可交互产品页 -->
+    <section class="center-stage" aria-label="交互原型区">
+      <div class="stage-topbar">
+        <div class="breadcrumb" id="breadcrumb">
+          <span>小程序端</span>
+          <span>/</span>
+          <span class="current" id="breadcrumbCurrent">主动续租页</span>
+        </div>
+        <span class="stage-status-pill" id="stageScenarioPill">当前模拟：有租期档位</span>
+      </div>
+
+      <div class="stage-canvas">
+        <div class="phone-shell" id="phoneShell">
+          <!-- 手机状态栏 -->
+          <div class="phone-status-bar">
+            <span>5:26</span>
+            <div class="status-icons" aria-hidden="true">
+              <span>5G</span>
+              <svg width="15" height="11" viewBox="0 0 15 11" fill="none">
+                <rect x="0" y="7" width="2.5" height="4" rx="0.6" fill="#111827"/>
+                <rect x="4" y="5" width="2.5" height="6" rx="0.6" fill="#111827"/>
+                <rect x="8" y="2.5" width="2.5" height="8.5" rx="0.6" fill="#111827"/>
+                <rect x="12" y="0" width="2.5" height="11" rx="0.6" fill="#111827"/>
+              </svg>
+              <svg width="22" height="11" viewBox="0 0 22 11" fill="none">
+                <rect x="0.5" y="0.5" width="18" height="10" rx="2.5" stroke="#111827"/>
+                <rect x="2" y="2" width="12" height="7" rx="1.2" fill="#111827"/>
+                <path d="M20 3.5V7.5" stroke="#111827" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- 小程序导航栏 -->
+          <div class="mp-navbar">
+            <div class="mp-nav-left">
+              <button type="button" class="mp-back-btn" id="mpBackBtn" aria-label="返回">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="15 18 9 12 15 6"></polyline>
+                </svg>
+              </button>
+              <span class="mp-title" id="mpNavTitle">续租</span>
+            </div>
+            <div class="mp-nav-right">
+              <button type="button" class="mp-star-btn" id="mpStarBtn" title="收藏小程序">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                </svg>
+              </button>
+              <div class="mp-capsule" aria-hidden="true">
+                <span>•••</span>
+                <span class="mp-capsule-divider"></span>
+                <span>⊙</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- ========== 页面 1：主动续租页 ========== -->
+          <div class="mp-page active" id="pageRenewal">
+            <!-- 商品信息卡 -->
+            <div class="mp-card product-card">
+              <div class="product-thumb" aria-label="银白色 iPhone 18 商品缩略图">
+                <svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <rect x="17" y="5" width="30" height="54" rx="6" fill="url(#phoneBody)" stroke="#e4e4e7" stroke-width="1.5"/>
+                  <rect x="20" y="9" width="13" height="13" rx="3.5" fill="#d4d4d8" stroke="#a1a1aa" stroke-width="0.8"/>
+                  <circle cx="23.8" cy="12.8" r="2.2" fill="#27272a" stroke="#71717a" stroke-width="0.8"/>
+                  <circle cx="23.8" cy="18.2" r="2.2" fill="#27272a" stroke="#71717a" stroke-width="0.8"/>
+                  <circle cx="29.2" cy="15.5" r="2.2" fill="#27272a" stroke="#71717a" stroke-width="0.8"/>
+                  <circle cx="29.2" cy="11.2" r="0.9" fill="#fef08a"/>
+                  <circle cx="32" cy="34" r="3" fill="#a1a1aa" opacity="0.5"/>
+                  <defs>
+                    <linearGradient id="phoneBody" x1="17" y1="5" x2="47" y2="59" gradientUnits="userSpaceOnUse">
+                      <stop stop-color="#f8fafc"/>
+                      <stop offset="0.5" stop-color="#e2e8f0"/>
+                      <stop offset="1" stop-color="#cbd5e1"/>
+                    </linearGradient>
+                  </defs>
+                </svg>
+              </div>
+              <div class="product-info">
+                <div class="product-name">苹果18-产品验收复制</div>
+                <div class="product-spec">128GB | 租完归还/可续租 | 白色 | 12 | 1件</div>
+                <div class="product-price">¥0.05/天</div>
+              </div>
+            </div>
+
+            <!-- 续租配置卡片 -->
+            <div class="mp-card">
+              <div class="form-row">
+                <span class="form-label">开始时间</span>
+                <span class="form-value">2026-12-02</span>
+              </div>
+
+              <!-- 新增核心模块：选择续租天数 -->
+              <div class="form-block">
+                <div class="form-block-header">
+                  <span class="form-label">选择续租天数</span>
+                  <span class="config-hint-tag" id="tierConfigHint">按商品当前配置</span>
+                </div>
+
+                <div class="fallback-notice" id="fallbackNotice">
+                  当前商品未配置快捷租期档位，请直接输入自定义续租天数。
+                </div>
+
+                <div class="tier-grid" id="tierGrid">
+                  <button type="button" class="tier-btn selected" data-days="3">3天</button>
+                  <button type="button" class="tier-btn" data-days="7">7天</button>
+                  <button type="button" class="tier-btn" data-days="15">15天</button>
+                  <button type="button" class="tier-btn" data-days="30">30天</button>
+                  <button type="button" class="tier-btn" data-days="custom">自定义</button>
+                </div>
+
+                <div class="custom-input-wrap" id="customInputWrap">
+                  <div class="custom-input-box" id="customInputBox">
+                    <input
+                      type="text"
+                      inputmode="numeric"
+                      id="customDaysInput"
+                      placeholder="请输入续租天数（1-365）"
+                      autocomplete="off"
+                    />
+                    <span class="custom-input-unit">天</span>
+                  </div>
+                  <div class="input-error-msg" id="customInputError"></div>
+                </div>
+              </div>
+
+              <!-- 动态联动租期 -->
+              <div class="form-row">
+                <span class="form-label">租期</span>
+                <span class="form-value period-single-line" id="renewalPeriodText">2026-12-02 ~ 2026-12-04 (共3天)</span>
+              </div>
+            </div>
+
+            <!-- 规则说明区 -->
+            <div class="rules-box">
+              <p>*续租租金计算规则：（原始订单总租金/原始订单租期总天数）* 续租天数</p>
+              <p>*续租期间不享受相关订单的增值服务。</p>
+            </div>
+
+            <!-- 续租记录入口 -->
+            <div class="record-link-wrap">
+              <button type="button" class="record-link-btn" id="btnGoRecords">续租记录</button>
+            </div>
+          </div>
+
+          <!-- ========== 页面 2：续租记录页（极简静态展示） ========== -->
+          <div class="mp-page" id="pageRecords">
+            <div class="record-list" id="recordListContainer">
+              <!-- 由 JS 动态渲染 -->
+            </div>
+          </div>
+
+          <!-- 悬浮客服按钮（仅主动续租页显示） -->
+          <button type="button" class="floating-cs-btn" id="floatingCsBtn" title="联系在线客服" aria-label="联系在线客服">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 18v-6a9 9 0 0 1 18 0v6"></path>
+              <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path>
+            </svg>
+          </button>
+
+          <!-- 底部固定操作栏（仅主动续租页显示） -->
+          <div class="mp-bottom-bar" id="mpBottomBar">
+            <div class="bottom-summary">
+              <span class="bottom-days" id="bottomDaysText">续租 3 天</span>
+              <div class="bottom-price-row">
+                <span>总租金</span>
+                <span class="bottom-price-val" id="bottomPriceText">¥0.15</span>
+              </div>
+            </div>
+            <button type="button" class="primary-cta-btn" id="btnSubmitRenewal">确认续租</button>
+          </div>
+
+          <!-- 模拟支付页面（支付宝原生收银台） -->
+          <div class="phone-pay-backdrop" id="paySheetBackdrop" role="dialog" aria-modal="true" aria-labelledby="payMerchantName">
+            <div class="pay-sheet">
+              <!-- 主支付视图 -->
+              <div class="pay-mainview" id="payMainView">
+                <div class="pay-topbar">
+                  <button type="button" class="pay-close-btn" id="payCloseBtn" aria-label="关闭收银台">×</button>
+                  <button type="button" class="pay-change-btn" id="payChangeMethodBtn">更改付款方式</button>
+                </div>
+
+                <div class="pay-hero">
+                  <div class="pay-merchant" id="payMerchantName">雕马闪租</div>
+                  <div class="pay-amount-wrap">
+                    <span class="pay-amount-symbol">¥</span>
+                    <span class="pay-amount-num" id="payAmountNum">0.15</span>
+                  </div>
+                </div>
+
+                <button type="button" class="pay-method-card" id="payMethodCard">
+                  <span class="pay-method-icon" id="payMethodIcon"></span>
+                  <span class="pay-method-info">
+                    <div class="pay-method-name" id="payMethodName">余额宝</div>
+                    <div class="pay-method-desc" id="payMethodDesc">优先使用此方式，按支付顺序完成付款</div>
+                  </span>
+                  <span class="pay-method-chevron" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="9 18 15 12 9 6"></polyline>
+                    </svg>
+                  </span>
+                </button>
+
+                <button type="button" class="pay-fast-btn" id="payConfirmBtn">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M12 3.2V6.2M5.5 7.2H18.5M7 10.6H17M15.4 10.6C14.7 13.6 13.1 16 10.2 17.7C8.4 18.7 6.3 18.6 5.4 17.2C4.6 15.9 5.5 14 7.8 13.6C10.5 13.1 14 14.8 19.2 17.8" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                  <span>极速付款</span>
+                </button>
+              </div>
+
+              <!-- 选择付款方式子视图 -->
+              <div class="pay-subview" id="paySubView">
+                <div class="pay-subview-header">
+                  <button type="button" class="pay-subview-back" id="paySubBackBtn" aria-label="返回收银台">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="15 18 9 12 15 6"></polyline>
+                    </svg>
+                  </button>
+                  <span class="pay-subview-title">选择付款方式</span>
+                  <span class="pay-subview-spacer"></span>
+                </div>
+                <div class="pay-method-list" id="payMethodList">
+                  <!-- 由 JS 动态渲染 -->
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 手机内轻提示 Toast -->
+          <div class="phone-toast" id="phoneToast" role="status" aria-live="polite">
+            <span id="phoneToastText"></span>
+            <button type="button" class="toast-action-btn" id="phoneToastAction" style="display: none;">查看记录</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 中间与右侧之间的可拖拽分割线 -->
+    <div
+      class="split-divider"
+      id="splitDivider"
+      role="separator"
+      aria-orientation="vertical"
+      aria-label="拖动调整原型与PRD面板宽度，双击复位"
+      tabindex="0"
+      title="拖动调整宽度 · 支持左右方向键 · 双击复位"
+    ></div>
+
+    <!-- 5. 右侧上下文 PRD 面板 -->
+    <aside class="prd-panel" id="prdPanel" aria-label="上下文 PRD 文档">
+      <!-- 收起后的窄条 -->
+      <div class="prd-collapsed-strip" id="prdCollapsedStrip" title="点击展开 PRD 面板">
+        <span>◀</span>
+        <span class="vertical-label">展开 PRD 文档</span>
+      </div>
+
+      <!-- 展开态头部 -->
+      <div class="prd-header-expanded">
+        <div class="prd-header-left">
+          <span class="prd-panel-title" id="prdPanelTitle">主动续租页 PRD</span>
+          <span class="prd-view-badge page" id="prdViewBadge">页面 PRD</span>
+        </div>
+        <button type="button" class="prd-toggle-btn" id="prdCollapseBtn">收起</button>
+      </div>
+
+      <!-- 动态 PRD 内容区 -->
+      <div class="prd-content" id="prdContent">
+        <!-- 由 JS 按当前页面/支付页动态渲染 -->
+      </div>
+    </aside>
+
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ================= 核心业务常量 =================
+      const START_DATE_STR = '2026-12-02';
+      const DAILY_RENT = 0.05;
+      const MIN_DAYS = 1;
+      const MAX_DAYS = 365;
+      const DEFAULT_PRD_WIDTH = 440;
+      const STORAGE_KEY_PRD_WIDTH = 'dm_renewal_prd_width_v1';
+
+      const PAYMENT_METHODS = [
+        {
+          id: 'yuebao',
+          name: '余额宝',
+          desc: '优先使用此方式，按支付顺序完成付款',
+          iconSvg: `
+            <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+              <circle cx="16" cy="18" r="10.5" fill="#FF5A2C"/>
+              <circle cx="15.5" cy="9.2" r="4.2" fill="#FFB020"/>
+              <path d="M10.5 17.5C10.5 15.6 12.1 14 14 14H18.5C20.2 14 21.5 15.3 21.5 17C21.5 18.7 20.2 20 18.5 20H14.5" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round"/>
+              <circle cx="20.5" cy="16.5" r="1.4" fill="#ffffff"/>
+            </svg>`
+        },
+        {
+          id: 'balance',
+          name: '支付宝余额',
+          desc: '可用余额 ¥128.50',
+          iconSvg: `
+            <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+              <rect x="3" y="3" width="26" height="26" rx="7" fill="#1677FF"/>
+              <path d="M16 7.5V10.5M9.5 11.5H22.5M11 15H21M19.2 15C18.5 17.8 17 20 14.3 21.5C12.6 22.4 10.6 22.3 9.8 21C9.1 19.8 10 18.1 12.1 17.7C14.7 17.2 18 18.8 22.8 21.6" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>`
+        },
+        {
+          id: 'cmb',
+          name: '招商银行储蓄卡(8821)',
+          desc: '快捷支付',
+          iconSvg: `
+            <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+              <circle cx="16" cy="16" r="13" fill="#E62E2E"/>
+              <circle cx="16" cy="16" r="7.5" stroke="#ffffff" stroke-width="2"/>
+              <path d="M16 11V21M11 16H21" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+            </svg>`
+        }
+      ];
+
+      // ================= 应用状态 =================
+      const state = {
+        activePage: 'renewal',       // 'renewal' | 'records'
+        scenario: 'withTiers',       // 'withTiers' | 'noTiers'
+        selectedMode: 'tier',        // 'tier' | 'custom'
+        selectedTierDays: 3,
+        customInputRaw: '',
+        validDays: 3,
+        validationError: '',
+        isPaySheetOpen: false,
+        isMethodViewOpen: false,
+        payMethod: 'yuebao',         // 'yuebao' | 'balance' | 'cmb'
+        isPrdCollapsed: false,
+        records: [
+          {
+            days: 7,
+            startDate: '2026-11-25',
+            endDate: '2026-12-01',
+            fee: '0.35',
+            createdAt: '2026-11-24 18:12:09',
+            isNew: false
+          },
+          {
+            days: 15,
+            startDate: '2026-11-10',
+            endDate: '2026-11-24',
+            fee: '0.75',
+            createdAt: '2026-11-09 10:45:33',
+            isNew: false
+          }
+        ]
+      };
+
+      // ================= DOM 引用 =================
+      const els = {
+        btnScenarioWithTiers: document.getElementById('btnScenarioWithTiers'),
+        btnScenarioNoTiers: document.getElementById('btnScenarioNoTiers'),
+        headerPrdToggleBtn: document.getElementById('headerPrdToggleBtn'),
+        stageScenarioPill: document.getElementById('stageScenarioPill'),
+        navRenewal: document.getElementById('navRenewal'),
+        navRecords: document.getElementById('navRecords'),
+        navRecordCount: document.getElementById('navRecordCount'),
+        breadcrumbCurrent: document.getElementById('breadcrumbCurrent'),
+        mpBackBtn: document.getElementById('mpBackBtn'),
+        mpNavTitle: document.getElementById('mpNavTitle'),
+        mpStarBtn: document.getElementById('mpStarBtn'),
+        pageRenewal: document.getElementById('pageRenewal'),
+        pageRecords: document.getElementById('pageRecords'),
+        tierGrid: document.getElementById('tierGrid'),
+        tierConfigHint: document.getElementById('tierConfigHint'),
+        fallbackNotice: document.getElementById('fallbackNotice'),
+        customInputWrap: document.getElementById('customInputWrap'),
+        customInputBox: document.getElementById('customInputBox'),
+        customDaysInput: document.getElementById('customDaysInput'),
+        customInputError: document.getElementById('customInputError'),
+        renewalPeriodText: document.getElementById('renewalPeriodText'),
+        btnGoRecords: document.getElementById('btnGoRecords'),
+        floatingCsBtn: document.getElementById('floatingCsBtn'),
+        mpBottomBar: document.getElementById('mpBottomBar'),
+        bottomDaysText: document.getElementById('bottomDaysText'),
+        bottomPriceText: document.getElementById('bottomPriceText'),
+        btnSubmitRenewal: document.getElementById('btnSubmitRenewal'),
+        paySheetBackdrop: document.getElementById('paySheetBackdrop'),
+        payMainView: document.getElementById('payMainView'),
+        paySubView: document.getElementById('paySubView'),
+        payCloseBtn: document.getElementById('payCloseBtn'),
+        payChangeMethodBtn: document.getElementById('payChangeMethodBtn'),
+        payAmountNum: document.getElementById('payAmountNum'),
+        payMethodCard: document.getElementById('payMethodCard'),
+        payMethodIcon: document.getElementById('payMethodIcon'),
+        payMethodName: document.getElementById('payMethodName'),
+        payMethodDesc: document.getElementById('payMethodDesc'),
+        payConfirmBtn: document.getElementById('payConfirmBtn'),
+        paySubBackBtn: document.getElementById('paySubBackBtn'),
+        payMethodList: document.getElementById('payMethodList'),
+        recordListContainer: document.getElementById('recordListContainer'),
+        phoneToast: document.getElementById('phoneToast'),
+        phoneToastText: document.getElementById('phoneToastText'),
+        phoneToastAction: document.getElementById('phoneToastAction'),
+        splitDivider: document.getElementById('splitDivider'),
+        prdPanel: document.getElementById('prdPanel'),
+        prdCollapsedStrip: document.getElementById('prdCollapsedStrip'),
+        prdPanelTitle: document.getElementById('prdPanelTitle'),
+        prdViewBadge: document.getElementById('prdViewBadge'),
+        prdCollapseBtn: document.getElementById('prdCollapseBtn'),
+        prdContent: document.getElementById('prdContent')
+      };
+
+      // ================= 日期与金额计算工具 =================
+      function addDaysInclusive(startStr, days) {
+        const parts = startStr.split('-').map(Number);
+        const d = new Date(parts[0], parts[1] - 1, parts[2]);
+        d.setDate(d.getDate() + (days - 1));
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
+      function calcFee(days) {
+        return (days * DAILY_RENT).toFixed(2);
+      }
+
+      function validateCustomInput(raw) {
+        const trimmed = raw.trim();
+        if (trimmed === '') {
+          return { valid: false, days: null, error: '请输入续租天数（1-365的正整数）' };
+        }
+        if (!/^\d+$/.test(trimmed)) {
+          return { valid: false, days: null, error: '仅支持输入正整数，不可含小数或特殊字符' };
+        }
+        const num = Number(trimmed);
+        if (num < MIN_DAYS) {
+          return { valid: false, days: null, error: `续租天数不可小于 ${MIN_DAYS} 天` };
+        }
+        if (num > MAX_DAYS) {
+          return { valid: false, days: null, error: `单次续租不可超过 ${MAX_DAYS} 天` };
+        }
+        return { valid: true, days: num, error: '' };
+      }
+
+      // ================= Toast 控制 =================
+      let toastTimer = null;
+      function showToast(message, showAction = false) {
+        clearTimeout(toastTimer);
+        els.phoneToastText.textContent = message;
+        els.phoneToastAction.style.display = showAction ? 'inline-block' : 'none';
+        els.phoneToast.classList.add('visible');
+        toastTimer = setTimeout(() => {
+          els.phoneToast.classList.remove('visible');
+        }, showAction ? 4200 : 2200);
+      }
+
+      // ================= 渲染主动续租页状态 =================
+      function computeRenewalState() {
+        if (state.scenario === 'noTiers') {
+          state.selectedMode = 'custom';
+        }
+
+        if (state.selectedMode === 'tier') {
+          state.validDays = state.selectedTierDays;
+          state.validationError = '';
+        } else {
+          const res = validateCustomInput(state.customInputRaw);
+          state.validDays = res.valid ? res.days : null;
+          state.validationError = res.error;
+        }
+      }
+
+      function renderRenewalPage() {
+        computeRenewalState();
+
+        // 1. 场景切换 UI
+        const isNoTiers = state.scenario === 'noTiers';
+        els.btnScenarioWithTiers.classList.toggle('active', !isNoTiers);
+        els.btnScenarioNoTiers.classList.toggle('active', isNoTiers);
+        els.stageScenarioPill.textContent = isNoTiers
+          ? '当前模拟：无配置档位（兜底仅自定义）'
+          : '当前模拟：有租期档位（3/7/15/30天）';
+
+        els.tierGrid.style.display = isNoTiers ? 'none' : 'grid';
+        els.fallbackNotice.classList.toggle('visible', isNoTiers);
+        els.tierConfigHint.textContent = isNoTiers ? '无配置兜底' : '按商品当前配置';
+
+        // 2. 档位按钮选中态
+        const tierBtns = els.tierGrid.querySelectorAll('.tier-btn');
+        tierBtns.forEach((btn) => {
+          const val = btn.dataset.days;
+          const isSelected =
+            (state.selectedMode === 'tier' && String(state.selectedTierDays) === val) ||
+            (state.selectedMode === 'custom' && val === 'custom');
+          btn.classList.toggle('selected', isSelected);
+        });
+
+        // 3. 自定义输入框展开与校验态
+        const showCustom = state.selectedMode === 'custom' || isNoTiers;
+        els.customInputWrap.classList.toggle('visible', showCustom);
+
+        const showError = showCustom && state.validationError && (state.customInputRaw !== '' || isNoTiers);
+        els.customInputBox.classList.toggle('error', Boolean(showError));
+        els.customInputError.textContent = showError ? state.validationError : '';
+        els.customInputError.classList.toggle('visible', Boolean(showError));
+
+        // 4. 动态租期 & 底部汇总栏
+        if (state.validDays) {
+          const endStr = addDaysInclusive(START_DATE_STR, state.validDays);
+          const fee = calcFee(state.validDays);
+          els.renewalPeriodText.textContent = `${START_DATE_STR} ~ ${endStr} (共${state.validDays}天)`;
+          els.renewalPeriodText.classList.remove('muted');
+          els.bottomDaysText.textContent = `续租 ${state.validDays} 天`;
+          els.bottomPriceText.textContent = `¥${fee}`;
+          els.btnSubmitRenewal.disabled = false;
+        } else {
+          els.renewalPeriodText.textContent = '-';
+          els.renewalPeriodText.classList.add('muted');
+          els.bottomDaysText.textContent = '请选择续租天数';
+          els.bottomPriceText.textContent = '¥0.00';
+          els.btnSubmitRenewal.disabled = true;
+        }
+      }
+
+      // ================= 渲染续租记录页（极简 4 字段静态展示） =================
+      function renderRecordsPage() {
+        els.navRecordCount.textContent = String(state.records.length);
+        els.recordListContainer.innerHTML = state.records
+          .map(
+            (rec) => `
+          <div class="record-card ${rec.isNew ? 'highlight-new' : ''}">
+            <div class="record-body-row">
+              <span>续租天数</span>
+              <span class="val">${rec.days} 天</span>
+            </div>
+            <div class="record-body-row">
+              <span>续租租期</span>
+              <span class="val">${rec.startDate} ~ ${rec.endDate}</span>
+            </div>
+            <div class="record-body-row">
+              <span>续租总费用</span>
+              <span class="val price">¥${rec.fee}</span>
+            </div>
+            <div class="record-body-row">
+              <span>发起时间</span>
+              <span class="val">${rec.createdAt}</span>
+            </div>
+          </div>
+        `
+          )
+          .join('');
+      }
+
+      // ================= 页面切换与收银台控制 =================
+      function switchPage(pageName) {
+        state.activePage = pageName;
+        closePaySheet(false);
+
+        const isRenewal = pageName === 'renewal';
+        els.pageRenewal.classList.toggle('active', isRenewal);
+        els.pageRecords.classList.toggle('active', !isRenewal);
+        els.mpBottomBar.style.display = isRenewal ? 'flex' : 'none';
+        els.floatingCsBtn.style.display = isRenewal ? 'flex' : 'none';
+
+        els.navRenewal.classList.toggle('active', isRenewal);
+        els.navRecords.classList.toggle('active', !isRenewal);
+        els.mpNavTitle.textContent = isRenewal ? '续租' : '续租记录';
+        els.breadcrumbCurrent.textContent = isRenewal ? '主动续租页' : '续租记录页';
+
+        if (!isRenewal) {
+          renderRecordsPage();
+        }
+        renderPrdPanel();
+      }
+
+      function getSelectedPayMethod() {
+        return PAYMENT_METHODS.find((m) => m.id === state.payMethod) || PAYMENT_METHODS[0];
+      }
+
+      function renderPayMethodCard() {
+        const method = getSelectedPayMethod();
+        els.payMethodIcon.innerHTML = method.iconSvg;
+        els.payMethodName.textContent = method.name;
+        els.payMethodDesc.textContent = method.desc;
+      }
+
+      function renderPayMethodList() {
+        els.payMethodList.innerHTML = PAYMENT_METHODS.map((m) => {
+          const isSelected = m.id === state.payMethod;
+          return `
+            <button type="button" class="pay-method-option ${isSelected ? 'selected' : ''}" data-method-id="${m.id}">
+              <span class="pay-method-icon">${m.iconSvg}</span>
+              <span class="pay-method-info">
+                <div class="pay-method-name">${m.name}</div>
+                <div class="pay-method-desc">${m.desc}</div>
+              </span>
+              <span class="pay-option-check">${isSelected ? '✓' : ''}</span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      function setPayMethodView(openSub) {
+        state.isMethodViewOpen = openSub;
+        els.payMainView.classList.toggle('hidden', openSub);
+        els.paySubView.classList.toggle('active', openSub);
+        if (openSub) {
+          renderPayMethodList();
+        }
+      }
+
+      function openPaySheet() {
+        if (!state.validDays) return;
+        const fee = calcFee(state.validDays);
+
+        els.payAmountNum.textContent = fee;
+        renderPayMethodCard();
+        setPayMethodView(false);
+
+        state.isPaySheetOpen = true;
+        els.paySheetBackdrop.classList.add('open');
+        renderPrdPanel();
+      }
+
+      function closePaySheet(shouldRenderPrd = true) {
+        if (!state.isPaySheetOpen) return;
+        state.isPaySheetOpen = false;
+        state.isMethodViewOpen = false;
+        els.paySheetBackdrop.classList.remove('open');
+        if (shouldRenderPrd) {
+          renderPrdPanel();
+        }
+      }
+
+      // ================= 上下文 PRD 面板渲染 =================
+      function getRenewalPagePrdHtml() {
+        return `
+          <div class="prd-section">
+            <div class="prd-section-title">1. 页面目标</div>
+            <div class="prd-goal-box">
+              将原静态展示的续租租期升级为<strong>「商品租期档位选择 + 自定义天数」</strong>交互模式，用户在发起续租时可灵活选择天数、实时预览起止日期与应付租金；点击「确认续租」后<strong>直接调起支付页面</strong>（无二次确认弹窗），缩短续租转化链路。
+            </div>
+          </div>
+
+          <div class="prd-section">
+            <div class="prd-section-title">2. 字段定义表</div>
+            <div class="prd-table-wrap">
+              <table class="prd-table">
+                <thead>
+                  <tr>
+                    <th>字段/元素</th>
+                    <th>数据来源</th>
+                    <th>展示与边界规则</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>商品信息卡</strong><br/>缩略图/名称/规格/日租金</td>
+                    <td>关联原订单商品信息</td>
+                    <td>展示商品缩略图、名称、规格串及日租金（红色高亮 <code>¥0.05/天</code>），只读不可改。</td>
+                  </tr>
+                  <tr>
+                    <td><strong>开始时间</strong></td>
+                    <td>原订单租期结束日 + 1天</td>
+                    <td>只读展示（如 <code>2026-12-02</code>），不支持用户手动修改。</td>
+                  </tr>
+                  <tr>
+                    <td><strong>选择续租天数</strong><br/>（新增）</td>
+                    <td>实时拉取商品当前配置租期档位</td>
+                    <td>平铺展示配置档位（如 3/7/15/30天），默认选中第 1 项，末尾附「自定义」。<br/><strong>兜底：</strong>商品无配置档位或已下架时，隐藏档位区并直接展开自定义输入框。</td>
+                  </tr>
+                  <tr>
+                    <td><strong>自定义天数输入框</strong></td>
+                    <td>用户输入</td>
+                    <td>选中「自定义」或兜底态时展开；仅允许输入 <code>1~365</code> 正整数；异常即时红框+文案提示。</td>
+                  </tr>
+                  <tr>
+                    <td><strong>租期</strong></td>
+                    <td>前端实时联动计算</td>
+                    <td>有效天数时单行右对齐展示 <code>YYYY-MM-DD ~ YYYY-MM-DD (共X天)</code>（使用等宽数字与 <code>12.5px</code> 防折行，右边缘与「开始时间」严格对齐）；天数为空或非法时展示 <code>-</code>。</td>
+                  </tr>
+                  <tr>
+                    <td><strong>底部汇总与按钮</strong></td>
+                    <td>前端实时计算</td>
+                    <td>左侧展示 <code>续租 X 天</code> 与 <code>总租金 ¥XX.XX</code>；右侧主按钮文案为「<strong>确认续租</strong>」；无效时展示 <code>请选择续租天数</code> / <code>¥0.00</code> 且「确认续租」置灰禁用。</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="prd-section">
+            <div class="prd-section-title">3. 交互说明（按功能模块）</div>
+            <div class="prd-subcard">
+              <h4>① 租期档位选择</h4>
+              <ul class="prd-list">
+                <li>点击任意快捷档位：切换为绿色选中态并收起自定义输入框，立即重算租期与总租金。</li>
+                <li>点击「自定义」：切换为选中态并在下方展开数字输入框，自动聚焦等待输入。</li>
+              </ul>
+            </div>
+            <div class="prd-subcard">
+              <h4>② 自定义天数输入与校验</h4>
+              <ul class="prd-list">
+                <li>输入时实时校验：非正整数、为空、小于 1、大于 365 均即时展示错误提示并禁用「确认续租」。</li>
+                <li>输入合法正整数后，立即清除报错并联动刷新租期起止日与底部总租金。</li>
+              </ul>
+            </div>
+            <div class="prd-subcard">
+              <h4>③ 底部「确认续租」、客服与续租记录跳转</h4>
+              <ul class="prd-list">
+                <li>点击有效「确认续租」按钮：<strong>直接调起支付页面（收银台）</strong>，不再弹出二次确认弹窗（右侧自动切为支付页面 PRD）。</li>
+                <li>点击「续租记录」蓝色链接：跳转至「续租记录页」，查看已支付生效的续租记录。</li>
+                <li>点击右下角悬浮客服图标：提示联系在线客服渠道。</li>
+              </ul>
+            </div>
+            <div class="prd-subcard">
+              <h4>④ 评审分割线与面板交互</h4>
+              <ul class="prd-list">
+                <li>桌面端支持鼠标拖拽或键盘左右键调整原型与 PRD 宽占比，双击分割线复位，比例自动存入 <code>localStorage</code>。</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="prd-section">
+            <div class="prd-section-title">4. 状态与计算规则</div>
+            <div class="formula-box">
+              续租总租金 = (原始订单总租金 ÷ 原始订单租期总天数) × 续租天数<br/>
+              示例：¥0.05/天 × 7天 = ¥0.35<br/>
+              租期结束日 = 开始日期 + (续租天数 - 1) 天（含首尾日）<br/>
+              示例：2026-12-02 起续租 7 天 → 2026-12-02 至 2026-12-08
+            </div>
+            <div class="tbd-box">
+              <strong>待确认事项（PRD Review）</strong>
+              1. 单次自定义续租上限天数：当前原型暂定 <code>365</code> 天，需与风控确认是否按品类差异化限制。<br/>
+              2. 租金精度口径：当单日租金除不尽时，总租金保留两位小数采用「四舍五入」还是「向上取整」，需与后端结算口径对齐。
+            </div>
+          </div>
+        `;
+      }
+
+      function getPaySheetPrdHtml() {
+        return `
+          <div class="prd-section">
+            <div class="prd-section-title">1. 收银台目标</div>
+            <div class="prd-goal-box">
+              用户点击「确认续租」后直接拉起<strong>支付宝原生收银台</strong>，采用<strong>「先付款、后生效」</strong>极简闭环：支付成功即生成生效续租记录；关闭收银台取消支付则<strong>不保留草稿、不产生待支付记录</strong>。
+            </div>
+          </div>
+
+          <div class="prd-section">
+            <div class="prd-section-title">2. 收银台字段定义表</div>
+            <div class="prd-table-wrap">
+              <table class="prd-table">
+                <thead>
+                  <tr>
+                    <th>元素/字段</th>
+                    <th>取值来源</th>
+                    <th>展示与交互规则</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>关闭按钮 ×</strong></td>
+                    <td>左上角操作</td>
+                    <td>点击取消本次支付并关闭收银台，不生成草稿或待支付单。</td>
+                  </tr>
+                  <tr>
+                    <td><strong>更改付款方式</strong></td>
+                    <td>右上角入口</td>
+                    <td>点击切换至「选择付款方式」子视图，支持在余额宝、支付宝余额、银行卡间切换。</td>
+                  </tr>
+                  <tr>
+                    <td><strong>收款方名称</strong></td>
+                    <td>固定商户主体</td>
+                    <td>居中展示 <code>雕马闪租</code>。</td>
+                  </tr>
+                  <tr>
+                    <td><strong>实付金额</strong></td>
+                    <td><code>日租金 × 续租天数</code></td>
+                    <td>大号加粗居中展示（如 <code>¥0.15</code>），与主动续租页总租金实时一致。</td>
+                  </tr>
+                  <tr>
+                    <td><strong>付款方式卡片</strong></td>
+                    <td>支付宝默认优先渠道</td>
+                    <td>白色圆角卡片，默认展示 <code>余额宝</code> 及副标题 <code>优先使用此方式，按支付顺序完成付款</code>，点击卡片亦可切换付款方式。</td>
+                  </tr>
+                  <tr>
+                    <td><strong>极速付款按钮</strong></td>
+                    <td>主操作按钮</td>
+                    <td>蓝色渐变胶囊按钮（带支付宝标识），点击完成扣款并触发续租生效。</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="prd-section">
+            <div class="prd-section-title">3. 支付结果与流转规则</div>
+            <div class="prd-subcard">
+              <h4>① 点击「极速付款」（支付成功）</h4>
+              <ul class="prd-list">
+                <li>续租立即生效，在「续租记录页」顶部新增一条生效记录并更新左侧数量角标。</li>
+                <li>关闭收银台，弹出 Toast 提示：<code>支付成功，续租已生效（X天 / ¥XX.XX）</code>，并提供「查看记录」快捷按钮。</li>
+              </ul>
+            </div>
+            <div class="prd-subcard">
+              <h4>② 点击「×」或遮罩（取消支付）</h4>
+              <ul class="prd-list">
+                <li>直接关闭收银台，返回「主动续租页」并保留当前所选天数。</li>
+                <li><strong>不保留草稿、不生成待支付记录</strong>，右侧 PRD 自动恢复为「主动续租页 PRD」。</li>
+              </ul>
+            </div>
+          </div>
+        `;
+      }
+
+      function getRecordsPagePrdHtml() {
+        return `
+          <div class="prd-section">
+            <div class="prd-section-title">1. 页面目标</div>
+            <div class="prd-goal-box">
+              极简纯静态展示页面：<strong>仅展示已支付成功的生效续租记录</strong>。不设计「待支付」或「已生效」状态标签、不展示单号、不提供卡片点击展开抽屉等额外交互。
+            </div>
+          </div>
+
+          <div class="prd-section">
+            <div class="prd-section-title">2. 字段定义表（仅保留 4 个字段）</div>
+            <div class="prd-table-wrap">
+              <table class="prd-table">
+                <thead>
+                  <tr>
+                    <th>字段</th>
+                    <th>数据来源</th>
+                    <th>展示规则</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>续租天数</strong></td>
+                    <td>续租记录明细</td>
+                    <td>右对齐展示 <code>X 天</code>（如 <code>7 天</code>）。</td>
+                  </tr>
+                  <tr>
+                    <td><strong>续租租期</strong></td>
+                    <td>续租记录明细</td>
+                    <td>右对齐展示 <code>YYYY-MM-DD ~ YYYY-MM-DD</code>。</td>
+                  </tr>
+                  <tr>
+                    <td><strong>续租总费用</strong></td>
+                    <td>实付续租金额</td>
+                    <td>红色加粗展示，保留两位小数（如 <code>¥0.35</code>）。</td>
+                  </tr>
+                  <tr>
+                    <td><strong>发起时间</strong></td>
+                    <td>支付生效时间</td>
+                    <td>按发起时间倒序排列，最新支付生效的记录置顶展示。</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="prd-section">
+            <div class="prd-section-title">3. 交互说明</div>
+            <div class="prd-subcard">
+              <h4>① 返回主动续租页</h4>
+              <ul class="prd-list">
+                <li>点击左上角 <code>&lt;</code> 返回按钮，返回「主动续租页」并同步左侧导航与右侧 PRD。</li>
+                <li>记录卡片为纯静态展示，无点击展开或其他冗余交互。</li>
+              </ul>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderPrdPanel() {
+        if (state.isPaySheetOpen) {
+          els.prdPanelTitle.textContent = '支付宝收银台 PRD';
+          els.prdViewBadge.textContent = '收银台 PRD';
+          els.prdViewBadge.className = 'prd-view-badge modal';
+          els.prdContent.innerHTML = getPaySheetPrdHtml();
+        } else if (state.activePage === 'renewal') {
+          els.prdPanelTitle.textContent = '主动续租页 PRD';
+          els.prdViewBadge.textContent = '页面 PRD';
+          els.prdViewBadge.className = 'prd-view-badge page';
+          els.prdContent.innerHTML = getRenewalPagePrdHtml();
+        } else {
+          els.prdPanelTitle.textContent = '续租记录页 PRD';
+          els.prdViewBadge.textContent = '页面 PRD';
+          els.prdViewBadge.className = 'prd-view-badge page';
+          els.prdContent.innerHTML = getRecordsPagePrdHtml();
+        }
+        els.prdContent.scrollTop = 0;
+      }
+
+      // ================= 事件绑定 =================
+      // 1. 场景切换
+      [els.btnScenarioWithTiers, els.btnScenarioNoTiers].forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.scenario = btn.dataset.scenario;
+          if (state.scenario === 'withTiers') {
+            state.selectedMode = 'tier';
+            state.selectedTierDays = 3;
+          } else {
+            state.selectedMode = 'custom';
+          }
+          if (state.activePage !== 'renewal') {
+            switchPage('renewal');
+          }
+          renderRenewalPage();
+        });
+      });
+
+      // 2. 左侧导航
+      els.navRenewal.addEventListener('click', () => switchPage('renewal'));
+      els.navRecords.addEventListener('click', () => switchPage('records'));
+
+      // 3. 档位选择
+      els.tierGrid.addEventListener('click', (e) => {
+        const btn = e.target.closest('.tier-btn');
+        if (!btn) return;
+        const val = btn.dataset.days;
+        if (val === 'custom') {
+          state.selectedMode = 'custom';
+          renderRenewalPage();
+          els.customDaysInput.focus();
+        } else {
+          state.selectedMode = 'tier';
+          state.selectedTierDays = Number(val);
+          renderRenewalPage();
+        }
+      });
+
+      // 4. 自定义天数实时输入校验
+      els.customDaysInput.addEventListener('input', (e) => {
+        state.customInputRaw = e.target.value;
+        renderRenewalPage();
+      });
+
+      // 5. 续租记录入口 & 返回按钮 & 客服 & 收藏
+      els.btnGoRecords.addEventListener('click', () => switchPage('records'));
+      els.mpBackBtn.addEventListener('click', () => {
+        if (state.activePage === 'records') {
+          switchPage('renewal');
+        } else {
+          showToast('已返回上一级订单详情页（演示）');
+        }
+      });
+      els.mpStarBtn.addEventListener('click', () => showToast('已收藏「雕马闪租」小程序'));
+      els.floatingCsBtn.addEventListener('click', () => showToast('在线客服服务时间：09:00-22:00，点击转人工'));
+
+      // 6. 确认续租 -> 直接调起支付页面
+      // 6. 确认续租 -> 直接调起支付宝收银台
+      els.btnSubmitRenewal.addEventListener('click', openPaySheet);
+
+      els.payChangeMethodBtn.addEventListener('click', () => setPayMethodView(true));
+      els.payMethodCard.addEventListener('click', () => setPayMethodView(true));
+      els.paySubBackBtn.addEventListener('click', () => setPayMethodView(false));
+
+      els.payMethodList.addEventListener('click', (e) => {
+        const option = e.target.closest('.pay-method-option');
+        if (!option) return;
+        state.payMethod = option.dataset.methodId;
+        renderPayMethodCard();
+        setPayMethodView(false);
+      });
+
+      function handleCancelPay() {
+        closePaySheet(true);
+      }
+
+      els.payCloseBtn.addEventListener('click', handleCancelPay);
+      els.paySheetBackdrop.addEventListener('click', (e) => {
+        if (e.target === els.paySheetBackdrop) {
+          handleCancelPay();
+        }
+      });
+
+      els.payConfirmBtn.addEventListener('click', () => {
+        if (!state.validDays) return;
+        const endStr = addDaysInclusive(START_DATE_STR, state.validDays);
+        const fee = calcFee(state.validDays);
+        const now = new Date();
+        const pad = (n) => String(n).padStart(2, '0');
+        const ts = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+
+        state.records.forEach((r) => (r.isNew = false));
+        state.records.unshift({
+          days: state.validDays,
+          startDate: START_DATE_STR,
+          endDate: endStr,
+          fee: fee,
+          createdAt: ts,
+          isNew: true
+        });
+
+        els.navRecordCount.textContent = String(state.records.length);
+        closePaySheet(true);
+        showToast(`支付成功，续租已生效（${state.validDays}天 / ¥${fee}）`, true);
+      });
+
+      els.phoneToastAction.addEventListener('click', () => {
+        els.phoneToast.classList.remove('visible');
+        switchPage('records');
+      });
+
+      // 7. 右侧 PRD 面板收起/展开
+      function setPrdCollapsed(collapsed) {
+        state.isPrdCollapsed = collapsed;
+        els.prdPanel.classList.toggle('collapsed', collapsed);
+        els.splitDivider.classList.toggle('hidden', collapsed);
+        if (els.headerPrdToggleBtn) {
+          els.headerPrdToggleBtn.textContent = collapsed ? '展开 PRD' : '收起 PRD';
+        }
+      }
+
+      els.prdCollapseBtn.addEventListener('click', () => setPrdCollapsed(true));
+      els.prdCollapsedStrip.addEventListener('click', () => setPrdCollapsed(false));
+      if (els.headerPrdToggleBtn) {
+        els.headerPrdToggleBtn.addEventListener('click', () => setPrdCollapsed(!state.isPrdCollapsed));
+      }
+
+      // 8. 可拖拽分割线（鼠标/指针 + 键盘 + 双击复位 + localStorage）
+      function applyPrdWidth(px) {
+        const clamped = Math.max(320, Math.min(680, Math.round(px)));
+        document.documentElement.style.setProperty('--prd-width', `${clamped}px`);
+        try {
+          localStorage.setItem(STORAGE_KEY_PRD_WIDTH, String(clamped));
+        } catch (_) {}
+      }
+
+      try {
+        const savedWidth = Number(localStorage.getItem(STORAGE_KEY_PRD_WIDTH));
+        if (savedWidth >= 320 && savedWidth <= 680) {
+          document.documentElement.style.setProperty('--prd-width', `${savedWidth}px`);
+        }
+      } catch (_) {}
+
+      let isDragging = false;
+      els.splitDivider.addEventListener('pointerdown', (e) => {
+        isDragging = true;
+        els.splitDivider.classList.add('dragging');
+        els.splitDivider.setPointerCapture(e.pointerId);
+        document.body.style.cursor = 'col-resize';
+      });
+
+      els.splitDivider.addEventListener('pointermove', (e) => {
+        if (!isDragging) return;
+        const newPrdWidth = window.innerWidth - e.clientX;
+        applyPrdWidth(newPrdWidth);
+      });
+
+      els.splitDivider.addEventListener('pointerup', (e) => {
+        if (!isDragging) return;
+        isDragging = false;
+        els.splitDivider.classList.remove('dragging');
+        els.splitDivider.releasePointerCapture(e.pointerId);
+        document.body.style.cursor = '';
+      });
+
+      els.splitDivider.addEventListener('dblclick', () => {
+        applyPrdWidth(DEFAULT_PRD_WIDTH);
+      });
+
+      els.splitDivider.addEventListener('keydown', (e) => {
+        const current = parseInt(getComputedStyle(els.prdPanel).width, 10) || DEFAULT_PRD_WIDTH;
+        if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          applyPrdWidth(current + 24);
+        } else if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          applyPrdWidth(current - 24);
+        }
+      });
+
+      // ================= 初始化 =================
+      renderRenewalPage();
+      renderRecordsPage();
+      renderPrdPanel();
+    })();
+  </script>
+</body>
+</html>
